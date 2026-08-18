@@ -1,0 +1,184 @@
+name: Fountain Hills renderer study
+
+on:
+  push:
+    branches:
+      - research/fountain-hills-renderer-study
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  study:
+    if: "!contains(github.event.head_commit.message, '[study-results]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout corpus with LFS pixels
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Materialize and verify Fountain LFS objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs pull
+          test "$(stat -c%s 'validation/FountainHills/clean/FountainHills-full.PNG')" -eq 4228799
+          echo '20a60a7c92cadf43cccffbb2d6b3710a2bc16090ddfb79d10a1b85350debb503  validation/FountainHills/clean/FountainHills-full.PNG' | sha256sum -c -
+          if grep -a -q '^version https://git-lfs.github.com/spec/v1' validation/FountainHills/clean/*.PNG; then
+            echo 'Fountain contains an unmaterialized LFS pointer' >&2
+            exit 1
+          fi
+
+      - name: Checkout current ChainSpot detector reference
+        uses: actions/checkout@v4
+        with:
+          repository: samuelpmahan/ChainSpot
+          ref: fd3ed4897ab4f5e6e6ba837b11a78f4c8ee20a34
+          path: vendor/ChainSpotCurrent
+
+      - name: Checkout successful MiddleOut reference
+        uses: actions/checkout@v4
+        with:
+          repository: samuelpmahan/ChainSpot
+          ref: 34538e623c3f477ad3fcd6ac3d01642a0695bca0
+          path: vendor/ChainSpotMiddleOut
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: vendor/ChainSpotCurrent/.node-version
+          cache: npm
+          cache-dependency-path: vendor/ChainSpotCurrent/package-lock.json
+
+      - name: Install ChainSpot dependencies
+        working-directory: vendor/ChainSpotCurrent
+        run: npm ci
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check numpy scipy scikit-image pillow opencv-python-headless
+
+      - name: Verify MiddleOut reference bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f vendor/ChainSpotMiddleOut/scripts/cv-probes/middleout/middleout.py
+          test -f vendor/ChainSpotMiddleOut/scripts/cv-probes/middleout/run_dev_corpus.py
+          grep -q 'np.minimum(n1, n2) \* np.clip(cosine, 0, 1)' vendor/ChainSpotMiddleOut/scripts/cv-probes/middleout/middleout.py
+
+      - name: Production-equivalent crop Fountain captures
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp research/fountain_crop.ts vendor/ChainSpotCurrent/scripts/fountain-crop-study.ts
+          mkdir -p /tmp/fountain-crops
+          cd vendor/ChainSpotCurrent
+          npx tsx scripts/fountain-crop-study.ts /tmp/fountain-crops \
+            ../../validation/FountainHills/clean/FountainHills-full.PNG \
+            ../../validation/FountainHills/clean/FountainHills-1.PNG \
+            ../../validation/FountainHills/clean/FountainHills-2.PNG \
+            '../../validation/FountainHills/clean/Fountain Hills-lazy.PNG'
+          rm scripts/fountain-crop-study.ts
+
+      - name: Assemble research script
+        shell: bash
+        run: |
+          cat research/fountain_hills_study.part0.py research/fountain_hills_study.part1.py research/fountain_hills_study.part2.py > /tmp/fountain_hills_study.py
+          python -m py_compile /tmp/fountain_hills_study.py
+
+      - name: Prepare scale calibration and experimental 19/20 templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf research/FountainHills/results
+          mkdir -p research/FountainHills/results
+          python /tmp/fountain_hills_study.py prepare \
+            --fountain-raw validation/FountainHills/clean \
+            --crops /tmp/fountain-crops \
+            --templates vendor/ChainSpotCurrent/static/resources/chainspot_cv_templates \
+            --dev dev/Annotated \
+            --out research/FountainHills/results \
+            > /tmp/fountain-prepare-stdout.json
+          jq -e '.fountain["FountainHills-full"].count >= 20' research/FountainHills/results/prepare.json
+          jq -e '.proof19_20["19"] and .proof19_20["20"]' research/FountainHills/results/prepare.json
+
+      - name: Run current detector surfaces with non-18 caps
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE"
+          OUT="$ROOT/research/FountainHills/results/current-detector"
+          mkdir -p "$OUT"
+          UI_SCALE="$(jq -r '.fountain["FountainHills-full"].uiScalePx' "$ROOT/research/FountainHills/results/prepare.json")"
+          FULL=/tmp/fountain-crops/FountainHills-full.crop.png
+          cd vendor/ChainSpotCurrent
+          npx tsx scripts/detect-baskets.ts "$FULL" --out "$OUT/FountainHills" --max-candidates 30 > /tmp/fountain-baskets.log
+          npx tsx scripts/detect-tees.ts "$FULL" --mode fused --out "$OUT/FountainHills" --ui-scale "$UI_SCALE" --max-candidates 30 > /tmp/fountain-tees.log
+          npx tsx scripts/detect-course.ts "$FULL" --out "$OUT/FountainHills-course" --ui-scale "$UI_SCALE" --max-tees 30 --max-baskets 30 > /tmp/fountain-course.log
+
+          for COURSE in DashsTrack Heritage Lenard TowneLake; do
+            CTRL="$ROOT/research/FountainHills/results/control-crops/${COURSE}.png"
+            CTRL_SCALE="$(jq -r --arg c "$COURSE" '.controls[$c].uiScalePx' "$ROOT/research/FountainHills/results/prepare.json")"
+            mkdir -p "$OUT/$COURSE"
+            npx tsx scripts/detect-baskets.ts "$CTRL" --out "$OUT/$COURSE" --max-candidates 30 > "/tmp/${COURSE}-baskets.log"
+            npx tsx scripts/detect-tees.ts "$CTRL" --mode fused --out "$OUT/$COURSE" --ui-scale "$CTRL_SCALE" --max-candidates 30 > "/tmp/${COURSE}-tees.log"
+          done
+
+      - name: Analyze photometry, tee geometry, and MiddleOut routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE"
+          OUT="$ROOT/research/FountainHills/results"
+          DET="$OUT/current-detector"
+          python /tmp/fountain_hills_study.py analyze \
+            --crops /tmp/fountain-crops \
+            --templates vendor/ChainSpotCurrent/static/resources/chainspot_cv_templates \
+            --dev dev/Annotated \
+            --out "$OUT" \
+            --baskets-json "$DET/FountainHills/baskets.json" \
+            --tees-json "$DET/FountainHills/fused.json" \
+            --course-json "$DET/FountainHills-course/course.json" \
+            --detector-root "$DET"
+
+      - name: Remove temporary duplicated control crops from committed evidence
+        run: rm -rf research/FountainHills/results/control-crops
+
+      - name: Record study source refs
+        shell: bash
+        run: |
+          cat > research/FountainHills/STUDY.md <<'EOF'
+          # Fountain Hills renderer study
+
+          This directory is a research artifact, not a production CV patch.
+
+          - Corpus base: `7a1fdac7348f1d6f4339c1101ccb36231c3431da`
+          - Current ChainSpot detector reference: `prestaging/demo` @ `fd3ed4897ab4f5e6e6ba837b11a78f4c8ee20a34`
+          - Successful MiddleOut reference: `experiment/vision-middleout-pathfinding` @ `34538e623c3f477ad3fcd6ac3d01642a0695bca0`
+          - Fountain full LFS object: SHA-256 `20a60a7c92cadf43cccffbb2d6b3710a2bc16090ddfb79d10a1b85350debb503`, 4,228,799 bytes
+
+          Production ChainSpot code is read-only in this study. Experimental `19` / `20` templates are stored only under the research result directory.
+          EOF
+
+      - name: Commit reproducible evidence to the research branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'ChainSpot CV Research'
+          git config user.email 'noreply@chainspot.local'
+          git add research/FountainHills
+          if git diff --cached --quiet; then
+            echo 'No study result changes to commit.'
+            exit 0
+          fi
+          git commit -m 'research: measure Fountain Hills renderer and geometry [study-results]'
+          git push origin HEAD:research/fountain-hills-renderer-study
