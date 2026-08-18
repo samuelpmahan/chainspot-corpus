@@ -1,0 +1,9 @@
+name: Fountain Hills temporary PR trigger
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  marker:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'The substantive Fountain Hills PR readout workflow is defined on the research branch.'
