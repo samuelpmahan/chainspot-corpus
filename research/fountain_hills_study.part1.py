@@ -1,6 +1,6 @@
  for i,j in zip(r,c):
   if i>=len(bs) or j>=N:continue
-  vals=sorted([(S[i,x],x+1) for x in range(N)],reverse=True);z=dict(bs[i]);z.update(label=j+1,glyphScore=float(S[i,j]),bestIndependentLabel=vals[0][1],margin=float(vals[0][0]-vals[1][0]));out.append(z)
+  vals=sorted([(S[i,x],x+1) for x in range(N)],reverse=True);z=dict(bs[i]);z.update(label=int(j+1),glyphScore=float(S[i,j]),bestIndependentLabel=int(vals[0][1]),margin=float(vals[0][0]-vals[1][0]));out.append(z)
  return sorted(out,key=lambda z:z['label'])
 def extract(im,b,M):
  x,y,w,h=b['x'],b['y'],b['w'],b['h'];x0=max(0,round(x-M['left']*w));y0=max(0,round(y-M['top']*h));x1=min(im.shape[1],round(x+w+M['right']*w));y1=min(im.shape[0],round(y+h+M['bottom']*h));return im[y0:y1,x0:x1]
