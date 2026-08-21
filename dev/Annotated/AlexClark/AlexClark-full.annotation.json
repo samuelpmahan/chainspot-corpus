@@ -1,132 +1,298 @@
 {
-  "course": "AlexClark-McKinney-TX",
-  "imageWidthPx": 1290,
-  "imageHeightPx": 2086,
+  "schemaVersion": 1,
+  "sourceImage": {
+    "fileName": "AlexClark-full.jpg",
+    "mimeType": "image/jpeg",
+    "widthPx": 1290,
+    "heightPx": 2086,
+    "sha256": "e1b257382f0d459fd6b57366529c6fbb8bfeca9ca3ec580b48cc9959bbdfe976",
+    "bundlePath": "images/source-original.jpg"
+  },
   "holes": [
     {
+      "id": "c16f7468-0ac0-5ce6-bacf-4bc15bc1bec4",
       "number": 1,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
       "tee": {
-        "xPx": 603.7,
-        "yPx": 437
+        "xPx": 616,
+        "yPx": 1597
       },
       "basket": {
-        "xPx": 864.5,
-        "yPx": 794.5
-      },
-      "left": [
-        {
-          "xPx": 623.8,
-          "yPx": 446.1
-        },
-        {
-          "xPx": 708.4,
-          "yPx": 688.9
-        },
-        {
-          "xPx": 859.9,
-          "yPx": 772.3
-        }
-      ],
-      "right": [
-        {
-          "xPx": 850.5,
-          "yPx": 808.2
-        },
-        {
-          "xPx": 675.9,
-          "yPx": 707.8
-        },
-        {
-          "xPx": 592.5,
-          "yPx": 454.8
-        }
-      ]
+        "xPx": 770,
+        "yPx": 1324
+      }
     },
     {
+      "id": "3b3bbbae-f924-5ffc-84db-085d000403af",
       "number": 2,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
       "tee": {
-        "xPx": 738,
-        "yPx": 72.2
+        "xPx": 633,
+        "yPx": 1290
       },
       "basket": {
-        "xPx": 1017.5,
-        "yPx": 287.9
-      },
-      "left": [
-        {
-          "xPx": 769.6,
-          "yPx": 72.8
-        },
-        {
-          "xPx": 910.8,
-          "yPx": 125.2
-        },
-        {
-          "xPx": 1027.3,
-          "yPx": 277.7
-        }
-      ],
-      "right": [
-        {
-          "xPx": 760.2,
-          "yPx": 99.8
-        },
-        {
-          "xPx": 888.5,
-          "yPx": 152.2
-        },
-        {
-          "xPx": 1003.3,
-          "yPx": 299.8
-        }
-      ]
+        "xPx": 493,
+        "yPx": 1396
+      }
     },
     {
+      "id": "87779e08-0a05-53c0-9de5-ff783bf3f6c9",
       "number": 3,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
       "tee": {
-        "xPx": 673.9,
-        "yPx": 1846.1
+        "xPx": 363,
+        "yPx": 1745
       },
       "basket": {
-        "xPx": 432,
-        "yPx": 1586.2
+        "xPx": 295,
+        "yPx": 2010
+      }
+    },
+    {
+      "id": "5ed517d4-374f-5357-be37-ef990c54e90e",
+      "number": 4,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 369,
+        "yPx": 2060
       },
-      "left": [
+      "basket": {
+        "xPx": 610,
+        "yPx": 1955
+      }
+    },
+    {
+      "id": "f633e683-e348-585a-bf0c-339db9d92693",
+      "number": 5,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 472.41062801932367,
+        "yPx": 1890.5265700483092
+      },
+      "basket": {
+        "xPx": 759.8710360039926,
+        "yPx": 1906.841606869048
+      }
+    },
+    {
+      "id": "d6f6906a-dc2e-5235-a1a3-0e46a9f1b01e",
+      "number": 6,
+      "shots": [],
+      "corridorBends": [
         {
-          "xPx": 654.2,
-          "yPx": 1848.7
-        },
-        {
-          "xPx": 601.5,
-          "yPx": 1817.7
-        },
-        {
-          "xPx": 478.9,
-          "yPx": 1720
-        },
-        {
-          "xPx": 415.1,
-          "yPx": 1593.1
+          "xPx": 493.35,
+          "yPx": 1711.15
         }
       ],
-      "right": [
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 673,
+        "yPx": 1850
+      },
+      "basket": {
+        "xPx": 429,
+        "yPx": 1588
+      }
+    },
+    {
+      "id": "f99dd4d2-8340-541c-a48f-d44a6f0d7be6",
+      "number": 7,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 454,
+        "yPx": 1407
+      },
+      "basket": {
+        "xPx": 513,
+        "yPx": 1172
+      }
+    },
+    {
+      "id": "3ebddddf-35d7-59be-a06e-901ade86f800",
+      "number": 8,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 449,
+        "yPx": 867
+      },
+      "basket": {
+        "xPx": 523,
+        "yPx": 578
+      }
+    },
+    {
+      "id": "df04b911-3401-506b-811b-44c35023c15c",
+      "number": 9,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 429,
+        "yPx": 659
+      },
+      "basket": {
+        "xPx": 353,
+        "yPx": 375
+      }
+    },
+    {
+      "id": "96fb0f2a-f401-5bac-8600-50ae050bd819",
+      "number": 10,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 381,
+        "yPx": 306
+      },
+      "basket": {
+        "xPx": 438,
+        "yPx": 563
+      }
+    },
+    {
+      "id": "9ff49198-d3e2-5659-a2ac-571dc2d13012",
+      "number": 11,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 542,
+        "yPx": 509
+      },
+      "basket": {
+        "xPx": 458,
+        "yPx": 277
+      }
+    },
+    {
+      "id": "efba3865-6a73-59ba-909a-0ea0eaa93361",
+      "number": 12,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 459,
+        "yPx": 234
+      },
+      "basket": {
+        "xPx": 607,
+        "yPx": 98
+      }
+    },
+    {
+      "id": "ae8c37ae-5e2d-5d5a-bcce-d37d72348707",
+      "number": 13,
+      "shots": [],
+      "corridorBends": [
         {
-          "xPx": 668.1,
-          "yPx": 1823.6
-        },
-        {
-          "xPx": 622.8,
-          "yPx": 1791.4
-        },
-        {
-          "xPx": 507.8,
-          "yPx": 1702.3
-        },
-        {
-          "xPx": 448.6,
-          "yPx": 1585.5
+          "xPx": 899.65,
+          "yPx": 138.7
         }
-      ]
+      ],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 733,
+        "yPx": 70
+      },
+      "basket": {
+        "xPx": 1015,
+        "yPx": 290
+      }
+    },
+    {
+      "id": "68631e49-6a30-57a2-a95c-992c3726bf9a",
+      "number": 14,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 910,
+        "yPx": 308
+      },
+      "basket": {
+        "xPx": 752,
+        "yPx": 108
+      }
+    },
+    {
+      "id": "a0571046-a05f-5d51-a376-51be847030c2",
+      "number": 15,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 706,
+        "yPx": 111
+      },
+      "basket": {
+        "xPx": 669,
+        "yPx": 336
+      }
+    },
+    {
+      "id": "2750e8bf-9665-53c5-9706-614d0b66d3f6",
+      "number": 16,
+      "shots": [],
+      "corridorBends": [
+        {
+          "xPx": 692.15,
+          "yPx": 698.35
+        }
+      ],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 603.5631067961165,
+        "yPx": 438.0728155339806
+      },
+      "basket": {
+        "xPx": 864,
+        "yPx": 797
+      }
+    },
+    {
+      "id": "7b2daaa9-860b-5b6c-b7d1-d48fec790fc4",
+      "number": 17,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 675,
+        "yPx": 702
+      },
+      "basket": {
+        "xPx": 485,
+        "yPx": 872
+      }
+    },
+    {
+      "id": "d77e8c77-4d28-598c-98db-f50fbd254c2d",
+      "number": 18,
+      "shots": [],
+      "corridorBends": [],
+      "corridorWidthPx": 34,
+      "tee": {
+        "xPx": 512,
+        "yPx": 1022
+      },
+      "basket": {
+        "xPx": 579,
+        "yPx": 1195
+      }
     }
   ]
 }
