@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "dashs-assisted",
+      "image": "Annotated/DashsTrack/DashsTrack-full.jpg",
+      "annotation": "Annotated/DashsTrack/DashsTrack-full.annotation.json",
+      "scopes": [
+        {
+          "name": "h5-assisted",
+          "hole": 5
+        }
+      ]
+    },
+    {
+      "name": "heritage-blind",
+      "image": "Annotated/Heritage/HeritagePark-full.png",
+      "scopes": [
+        {
+          "name": "overview",
+          "box": [0, 0, 1290, 2115]
+        }
+      ]
+    }
+  ]
+}
