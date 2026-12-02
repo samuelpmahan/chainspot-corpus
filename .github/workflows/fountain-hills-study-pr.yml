@@ -1,0 +1,102 @@
+name: Fountain Hills renderer study PR readout
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout research branch with LFS
+        uses: actions/checkout@v4
+        with:
+          ref: research/fountain-hills-renderer-study
+          fetch-depth: 0
+          lfs: true
+
+      - name: Materialize and verify Fountain pixels
+        run: |
+          set -euo pipefail
+          git lfs pull
+          test "$(stat -c%s 'validation/FountainHills/clean/FountainHills-full.PNG')" -eq 4228799
+          echo '20a60a7c92cadf43cccffbb2d6b3710a2bc16090ddfb79d10a1b85350debb503  validation/FountainHills/clean/FountainHills-full.PNG' | sha256sum -c -
+
+      - name: Checkout pinned ChainSpot references
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/samuelpmahan/ChainSpot.git vendor/ChainSpotCurrent
+          git -C vendor/ChainSpotCurrent checkout -q fd3ed4897ab4f5e6e6ba837b11a78f4c8ee20a34
+          git clone -q https://github.com/samuelpmahan/ChainSpot.git vendor/ChainSpotMiddleOut
+          git -C vendor/ChainSpotMiddleOut checkout -q 34538e623c3f477ad3fcd6ac3d01642a0695bca0
+          grep -q 'np.minimum(n1, n2) \* np.clip(cosine, 0, 1)' vendor/ChainSpotMiddleOut/scripts/cv-probes/middleout/middleout.py
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: vendor/ChainSpotCurrent/.node-version
+          cache: npm
+          cache-dependency-path: vendor/ChainSpotCurrent/package-lock.json
+
+      - name: Install ChainSpot
+        working-directory: vendor/ChainSpotCurrent
+        run: npm ci
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install research dependencies
+        run: pip install -q numpy scipy scikit-image pillow opencv-python-headless
+
+      - name: Crop and assemble harness
+        run: |
+          set -euo pipefail
+          cp research/fountain_crop.ts vendor/ChainSpotCurrent/scripts/fountain-crop-study.ts
+          mkdir -p /tmp/fountain-crops
+          (cd vendor/ChainSpotCurrent && npx tsx scripts/fountain-crop-study.ts /tmp/fountain-crops ../../validation/FountainHills/clean/FountainHills-full.PNG ../../validation/FountainHills/clean/FountainHills-1.PNG ../../validation/FountainHills/clean/FountainHills-2.PNG '../../validation/FountainHills/clean/Fountain Hills-lazy.PNG')
+          cat research/fountain_hills_study.part0.py research/fountain_hills_study.part1.py research/fountain_hills_study.part2.py > /tmp/fountain_hills_study.py
+          python -m py_compile /tmp/fountain_hills_study.py
+
+      - name: Prepare calibration and 19/20 labels
+        run: |
+          set -euo pipefail
+          rm -rf research/FountainHills/results
+          mkdir -p research/FountainHills/results
+          python /tmp/fountain_hills_study.py prepare --fountain-raw validation/FountainHills/clean --crops /tmp/fountain-crops --templates vendor/ChainSpotCurrent/static/resources/chainspot_cv_templates --dev dev/Annotated --out research/FountainHills/results
+          jq -e '.fountain["FountainHills-full"].count >= 20' research/FountainHills/results/prepare.json
+          jq -e '.proof19_20["19"] and .proof19_20["20"]' research/FountainHills/results/prepare.json
+
+      - name: Run current detector surfaces
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE"; OUT="$ROOT/research/FountainHills/results/current-detector"; mkdir -p "$OUT"
+          UI="$(jq -r '.fountain["FountainHills-full"].uiScalePx' "$ROOT/research/FountainHills/results/prepare.json")"; FULL=/tmp/fountain-crops/FountainHills-full.crop.png
+          cd vendor/ChainSpotCurrent
+          npx tsx scripts/detect-baskets.ts "$FULL" --out "$OUT/FountainHills" --max-candidates 30 >/tmp/fh-baskets.log
+          npx tsx scripts/detect-tees.ts "$FULL" --mode fused --out "$OUT/FountainHills" --ui-scale "$UI" --max-candidates 30 >/tmp/fh-tees.log
+          npx tsx scripts/detect-course.ts "$FULL" --out "$OUT/FountainHills-course" --ui-scale "$UI" --max-tees 30 --max-baskets 30 >/tmp/fh-course.log
+          for C in DashsTrack Heritage Lenard TowneLake; do
+            IMG="$ROOT/research/FountainHills/results/control-crops/$C.png"; S="$(jq -r --arg c "$C" '.controls[$c].uiScalePx' "$ROOT/research/FountainHills/results/prepare.json")"; mkdir -p "$OUT/$C"
+            npx tsx scripts/detect-baskets.ts "$IMG" --out "$OUT/$C" --max-candidates 30 >/tmp/$C-b.log
+            npx tsx scripts/detect-tees.ts "$IMG" --mode fused --out "$OUT/$C" --ui-scale "$S" --max-candidates 30 >/tmp/$C-t.log
+          done
+
+      - name: Analyze
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE"; OUT="$ROOT/research/FountainHills/results"; DET="$OUT/current-detector"
+          python /tmp/fountain_hills_study.py analyze --crops /tmp/fountain-crops --templates vendor/ChainSpotCurrent/static/resources/chainspot_cv_templates --dev dev/Annotated --out "$OUT" --baskets-json "$DET/FountainHills/baskets.json" --tees-json "$DET/FountainHills/fused.json" --course-json "$DET/FountainHills-course/course.json" --detector-root "$DET"
+          rm -rf "$OUT/control-crops"
+
+      - name: Upload research evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: fountain-hills-study-results
+          path: research/FountainHills/results
+          retention-days: 7
